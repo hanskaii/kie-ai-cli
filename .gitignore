@@ -1,0 +1,5 @@
+/kie
+/dist/
+.env
+*.tar.gz
+.kie-journal.json
