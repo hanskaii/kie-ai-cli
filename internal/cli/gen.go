@@ -32,7 +32,7 @@ type genFlags struct {
 	aspect string
 	format string
 	outDir string
-	extra  map[string]interface{}
+	extra  map[string]string
 	wait   bool
 }
 
@@ -113,6 +113,7 @@ func genCreate(args []string) error {
 		Model  string   `json:"model"`
 		State  string   `json:"state,omitempty"`
 		Files  []string `json:"files,omitempty"`
+		Error  string   `json:"error,omitempty"`
 	}
 	results := make([]result, 0, count)
 
@@ -134,36 +135,53 @@ func genCreate(args []string) error {
 				return err
 			}
 			results[i].State = task.State
-			if task.State == kie.StateSuccess {
+			switch task.State {
+			case kie.StateSuccess:
 				files, err := task.Download(g.outDir, g.model.Ext())
 				if err != nil {
 					return err
 				}
 				results[i].Files = files
+			default:
+				results[i].Error = task.Failure()
 			}
 		}
 	}
 
-	Render(map[string]interface{}{"submitted": len(results), "input": input, "results": results},
-		func(w io.Writer) {
-			for _, r := range results {
-				switch {
-				case len(r.Files) > 0:
-					fmt.Fprintf(w, "%s %s\n", paint(green, "✓"), r.Files[0])
-					for _, f := range r.Files[1:] {
-						fmt.Fprintf(w, "  %s\n", f)
-					}
-				case r.State != "":
-					fmt.Fprintf(w, "%s %s (%s)\n", paint(yellow, "•"), r.TaskId, r.State)
-				default:
-					fmt.Fprintf(w, "%s %s submitted\n", paint(green, "→"), r.TaskId)
+	failed := 0
+	for _, r := range results {
+		if r.State == kie.StateFail {
+			failed++
+		}
+	}
+
+	renderOK := failed == 0
+	renderResults(map[string]interface{}{
+		"submitted": len(results), "input": input, "results": results,
+	}, renderOK, func(w io.Writer) {
+		for _, r := range results {
+			switch {
+			case len(r.Files) > 0:
+				fmt.Fprintf(w, "%s %s\n", paint(green, "✓"), r.Files[0])
+				for _, f := range r.Files[1:] {
+					fmt.Fprintf(w, "  %s\n", f)
 				}
+			case r.State == kie.StateFail:
+				fmt.Fprintf(w, "%s %s %s\n", paint(red, "✗"), r.TaskId, r.Error)
+			case r.State != "":
+				fmt.Fprintf(w, "%s %s (%s)\n", paint(yellow, "•"), r.TaskId, r.State)
+			default:
+				fmt.Fprintf(w, "%s %s submitted\n", paint(green, "→"), r.TaskId)
 			}
-			if !g.wait {
-				fmt.Fprintf(w, "\nCollect with: kie job wait %s --download --out %s\n",
-					results[0].TaskId, g.outDir)
-			}
-		})
+		}
+		if !g.wait {
+			fmt.Fprintf(w, "\nCollect with: kie job wait %s --download --out %s\n",
+				results[0].TaskId, g.outDir)
+		}
+	})
+	if failed > 0 {
+		return &ExitError{Reason: fmt.Sprintf("%d of %d tasks failed", failed, len(results))}
+	}
 	return nil
 }
 
@@ -234,7 +252,7 @@ func genBatch(args []string) error {
 		return err
 	}
 
-	Render(res, func(w io.Writer) {
+	renderResults(res, res.Incomplete == 0, func(w io.Writer) {
 		p := res.Plan
 		if opts.DryRun {
 			fmt.Fprintf(w, "plan for %s\n", paint(bold, p.Model))
@@ -261,8 +279,10 @@ func genBatch(args []string) error {
 			}
 		}
 	})
-	if res.Incomplete > 0 {
-		return nil // reported above; the journal makes the rerun cheap
+	if !opts.DryRun && res.Incomplete > 0 {
+		// Reported above, and the journal makes the rerun cheap - but the exit
+		// code has to say something went wrong.
+		return &ExitError{Reason: fmt.Sprintf("%d tasks incomplete", res.Incomplete)}
 	}
 	return nil
 }

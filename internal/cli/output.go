@@ -35,8 +35,14 @@ func isTTY(f *os.File) bool {
 
 // Render prints data as JSON, or as text when a human is watching.
 func Render(data interface{}, text func(w io.Writer)) {
+	renderResults(data, true, text)
+}
+
+// renderResults is Render for payloads that carry their own failures: the data
+// is printed either way, but the envelope reports ok=false.
+func renderResults(data interface{}, ok bool, text func(w io.Writer)) {
 	if jsonMode || text == nil {
-		emitJSON(data, true)
+		emitJSON(data, ok)
 		return
 	}
 	text(os.Stdout)

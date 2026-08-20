@@ -3,3 +3,4 @@
 .env
 *.tar.gz
 .kie-journal.json
+.DS_Store

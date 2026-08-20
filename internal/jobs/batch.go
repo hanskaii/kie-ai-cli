@@ -27,7 +27,7 @@ type Options struct {
 	JournalPath string
 	Aspect      string
 	Format      string
-	Extra       map[string]interface{}
+	Extra       map[string]string
 	DelayMs     int
 	Concurrency int
 	Interval    time.Duration

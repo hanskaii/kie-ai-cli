@@ -2,6 +2,7 @@ package kie
 
 import (
 	"encoding/json"
+	"fmt"
 	"time"
 )
 
@@ -28,6 +29,20 @@ type Task struct {
 }
 
 func (t *Task) Done() bool { return t.State == StateSuccess || t.State == StateFail }
+
+// Failure is the reason a task did not produce output, as reported by the API.
+func (t *Task) Failure() string {
+	switch {
+	case t.FailMsg != "" && t.FailCode != "":
+		return fmt.Sprintf("%s (%s)", t.FailMsg, t.FailCode)
+	case t.FailMsg != "":
+		return t.FailMsg
+	case t.State == StateTimeout:
+		return "still running when we stopped watching"
+	default:
+		return ""
+	}
+}
 
 func parseTask(raw json.RawMessage) (*Task, error) {
 	var t Task

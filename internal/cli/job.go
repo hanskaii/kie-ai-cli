@@ -37,7 +37,7 @@ func jobStatus(args []string) error {
 		return err
 	}
 
-	Render(task, func(w io.Writer) {
+	renderResults(task, task.State != kie.StateFail, func(w io.Writer) {
 		rows := [][]string{
 			{"task", task.TaskId},
 			{"model", task.Model},
@@ -46,14 +46,17 @@ func jobStatus(args []string) error {
 		if task.CreditsConsumed > 0 {
 			rows = append(rows, []string{"credits", fmt.Sprintf("%.0f", task.CreditsConsumed)})
 		}
-		if task.FailMsg != "" {
-			rows = append(rows, []string{"error", task.FailMsg})
+		if reason := task.Failure(); reason != "" {
+			rows = append(rows, []string{"error", reason})
 		}
 		table(w, rows)
 		for _, u := range task.ResultUrls {
 			fmt.Fprintln(w, u)
 		}
 	})
+	if task.State == kie.StateFail {
+		return &ExitError{Reason: "task failed"}
+	}
 	return nil
 }
 
@@ -83,6 +86,7 @@ func jobWait(args []string) error {
 		State  string   `json:"state"`
 		Files  []string `json:"files,omitempty"`
 		Urls   []string `json:"urls,omitempty"`
+		Error  string   `json:"error,omitempty"`
 	}
 	results := make([]result, 0, len(a.Positional))
 
@@ -91,7 +95,7 @@ func jobWait(args []string) error {
 		if err != nil {
 			return err
 		}
-		r := result{TaskId: taskId, State: task.State, Urls: task.ResultUrls}
+		r := result{TaskId: taskId, State: task.State, Urls: task.ResultUrls, Error: task.Failure()}
 		if download && task.State == kie.StateSuccess {
 			files, err := task.Download(outDir, extFor(task.Model))
 			if err != nil {
@@ -102,19 +106,30 @@ func jobWait(args []string) error {
 		results = append(results, r)
 	}
 
-	Render(map[string]interface{}{"watched": len(results), "results": results}, func(w io.Writer) {
-		for _, r := range results {
-			fmt.Fprintf(w, "%s %s\n", r.TaskId, stateColor(r.State))
-			for _, f := range r.Files {
-				fmt.Fprintf(w, "  %s\n", f)
-			}
-			if len(r.Files) == 0 {
-				for _, u := range r.Urls {
-					fmt.Fprintf(w, "  %s\n", u)
+	failed := 0
+	for _, r := range results {
+		if r.State == kie.StateFail {
+			failed++
+		}
+	}
+
+	renderResults(map[string]interface{}{"watched": len(results), "results": results},
+		failed == 0, func(w io.Writer) {
+			for _, r := range results {
+				fmt.Fprintf(w, "%s %s %s\n", r.TaskId, stateColor(r.State), r.Error)
+				for _, f := range r.Files {
+					fmt.Fprintf(w, "  %s\n", f)
+				}
+				if len(r.Files) == 0 {
+					for _, u := range r.Urls {
+						fmt.Fprintf(w, "  %s\n", u)
+					}
 				}
 			}
-		}
-	})
+		})
+	if failed > 0 {
+		return &ExitError{Reason: fmt.Sprintf("%d of %d tasks failed", failed, len(results))}
+	}
 	return nil
 }
 

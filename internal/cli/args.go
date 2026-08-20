@@ -156,31 +156,20 @@ func isNumber(s string) bool {
 	return err == nil
 }
 
-// ParseKV splits key=value and coerces the value to bool, number or string.
-func ParseKV(pair string) (string, interface{}, error) {
+// ParseKV splits key=value. The value stays raw: it is typed later against
+// the model's own schema, which is the only thing that knows whether "5" means
+// the number 5 or the string "5".
+func ParseKV(pair string) (string, string, error) {
 	i := strings.IndexByte(pair, '=')
 	if i < 0 {
-		return "", nil, fmt.Errorf("invalid --input %q, expected key=value", pair)
+		return "", "", fmt.Errorf("invalid --input %q, expected key=value", pair)
 	}
-	return pair[:i], coerce(pair[i+1:]), nil
+	return pair[:i], pair[i+1:], nil
 }
 
-func coerce(value string) interface{} {
-	switch value {
-	case "true":
-		return true
-	case "false":
-		return false
-	}
-	if n, err := strconv.ParseFloat(value, 64); err == nil {
-		return n
-	}
-	return value
-}
-
-// InputMap builds the extra-parameter map from repeated --input flags.
-func (a *Args) InputMap() (map[string]interface{}, error) {
-	extra := map[string]interface{}{}
+// InputMap collects the repeated --input flags, values still raw.
+func (a *Args) InputMap() (map[string]string, error) {
+	extra := map[string]string{}
 	for _, pair := range a.List("input", "i") {
 		k, v, err := ParseKV(pair)
 		if err != nil {

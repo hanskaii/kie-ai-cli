@@ -36,11 +36,20 @@ func Run(argv []string) int {
 		return 1
 	}
 	if err := run(rest); err != nil {
-		Fail(err)
+		// A task that the API reports as failed has already been rendered in
+		// full; it needs the exit code, not a second error line.
+		if _, quiet := err.(*ExitError); !quiet {
+			Fail(err)
+		}
 		return 1
 	}
 	return 0
 }
+
+// ExitError marks a failure whose detail was already printed.
+type ExitError struct{ Reason string }
+
+func (e *ExitError) Error() string { return e.Reason }
 
 func commands() map[string]func([]string) error {
 	return map[string]func([]string) error{
