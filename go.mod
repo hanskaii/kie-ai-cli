@@ -1,3 +1,3 @@
-module kie-cli
+module github.com/hanskaii/kie-ai-cli
 
 go 1.21

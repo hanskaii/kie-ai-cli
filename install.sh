@@ -65,7 +65,7 @@ build_from_source() {
   echo "Building $BIN from source..."
   git clone --depth 1 ${TAG:+--branch "$TAG"} "https://github.com/$REPO.git" "$TMPDIR/src" >/dev/null 2>&1
   VER="${TAG:-dev}"
-  ( cd "$TMPDIR/src" && go build -ldflags "-X main.version=${VER#v}" -o "$TMPDIR/$BIN" . )
+  ( cd "$TMPDIR/src" && go build -ldflags "-X github.com/hanskaii/kie-ai-cli/internal/cli.Version=${VER#v}" -o "$TMPDIR/$BIN" ./cmd/kie )
 }
 
 download_release() {
@@ -124,4 +124,4 @@ case ":$PATH:" in
   *) echo "Note: $BIN_DIR is not on your PATH. Add it:  export PATH=\"$BIN_DIR:\$PATH\"" ;;
 esac
 echo
-echo "Next:  kie login   # paste your key from https://kie.ai/api-key"
+echo "Next:  kie config set api-key <your key>   # from https://kie.ai/api-key"

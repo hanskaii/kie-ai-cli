@@ -1,13 +1,14 @@
-package main
-
-// config.go — credential resolution.
+// Package config resolves the kie.ai API key and stores it for reuse.
 //
 // Order, most explicit first:
-//   --api-key flag  >  KIE_API_KEY env  >  .env (cwd)  >  .env (next to binary)
-//   >  ~/.config/kie/config.json (written by `kie login`)
 //
-// The config file is what makes a globally installed binary usable: a curl
-// install has no project .env to read.
+//	--api-key flag > KIE_API_KEY env > .env (cwd) > .env (next to the binary)
+//	> ~/.config/kie/config.json (written by `kie auth set`)
+//
+// kie.ai authenticates with an API key on every request - there is no session
+// to log into. The config file is what makes a globally installed binary
+// usable: a curl install has no project .env to read.
+package config
 
 import (
 	"bufio"
@@ -18,11 +19,14 @@ import (
 	"strings"
 )
 
+const envKey = "KIE_API_KEY"
+
 type Config struct {
 	APIKey string `json:"api_key,omitempty"`
 }
 
-func configPath() (string, error) {
+// Path is the config file location; KIE_CONFIG and XDG_CONFIG_HOME override it.
+func Path() (string, error) {
 	if v := os.Getenv("KIE_CONFIG"); v != "" {
 		return v, nil
 	}
@@ -37,10 +41,10 @@ func configPath() (string, error) {
 	return filepath.Join(base, "kie", "config.json"), nil
 }
 
-// loadConfig returns an empty config when the file is missing or unreadable.
-// A broken config must not block a run that has a key in the environment.
-func loadConfig() Config {
-	path, err := configPath()
+// Load returns an empty config when the file is missing or unreadable: a
+// broken config must not block a run that has a key in the environment.
+func Load() Config {
+	path, err := Path()
 	if err != nil {
 		return Config{}
 	}
@@ -55,8 +59,8 @@ func loadConfig() Config {
 	return c
 }
 
-func saveConfig(c Config) (string, error) {
-	path, err := configPath()
+func Save(c Config) (string, error) {
+	path, err := Path()
 	if err != nil {
 		return "", err
 	}
@@ -74,43 +78,55 @@ func saveConfig(c Config) (string, error) {
 	return path, nil
 }
 
-// resolveApiKey reports the key and where it came from.
-func resolveApiKey(flagValue string) (key, source string) {
+func Clear() (string, error) {
+	path, err := Path()
+	if err != nil {
+		return "", err
+	}
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return "", err
+	}
+	return path, nil
+}
+
+// Resolve reports the key and where it came from.
+func Resolve(flagValue string) (key, source string) {
 	if flagValue != "" {
 		return flagValue, "--api-key"
 	}
-	if v := os.Getenv("KIE_API_KEY"); v != "" {
-		return v, "KIE_API_KEY"
+	if v := os.Getenv(envKey); v != "" {
+		return v, envKey
 	}
-	for _, file := range envCandidates() {
-		if v, ok := readEnvKey(file, "KIE_API_KEY"); ok {
+	for _, file := range envFiles() {
+		if v, ok := readEnvKey(file, envKey); ok {
 			return v, file
 		}
 	}
-	if c := loadConfig(); c.APIKey != "" {
-		path, _ := configPath()
+	if c := Load(); c.APIKey != "" {
+		path, _ := Path()
 		return c.APIKey, path
 	}
 	return "", ""
 }
 
-func loadApiKey(flagValue string) (string, error) {
-	key, _ := resolveApiKey(flagValue)
+// APIKey resolves the key or explains how to provide one.
+func APIKey(flagValue string) (string, error) {
+	key, _ := Resolve(flagValue)
 	if key == "" {
-		return "", fmt.Errorf(`no kie.ai API key found. Run "kie login", set KIE_API_KEY, or pass --api-key`)
+		return "", fmt.Errorf(`no kie.ai API key found. Run "kie auth set <key>", set %s, or pass --api-key`, envKey)
 	}
 	return key, nil
 }
 
-func envCandidates() []string {
-	var c []string
+func envFiles() []string {
+	var files []string
 	if wd, err := os.Getwd(); err == nil {
-		c = append(c, filepath.Join(wd, ".env"))
+		files = append(files, filepath.Join(wd, ".env"))
 	}
 	if exe, err := os.Executable(); err == nil {
-		c = append(c, filepath.Join(filepath.Dir(exe), ".env"))
+		files = append(files, filepath.Join(filepath.Dir(exe), ".env"))
 	}
-	return c
+	return files
 }
 
 func readEnvKey(file, key string) (string, bool) {
@@ -135,7 +151,8 @@ func readEnvKey(file, key string) (string, bool) {
 	return "", false
 }
 
-func maskKey(key string) string {
+// Mask hides all but the ends of a key, for display.
+func Mask(key string) string {
 	if len(key) <= 8 {
 		return "****"
 	}
