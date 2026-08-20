@@ -118,10 +118,12 @@ cat > "$TMPDIR/$BIN.install.json" <<JSON
 JSON
 run install -m 0644 "$TMPDIR/$BIN.install.json" "$BIN_DIR/$BIN.install.json"
 
-echo "Installed: $("$BIN_DIR/$BIN" version)"
+# Printed here rather than shelling out: `kie version` emits JSON when its
+# output is captured, which is right for scripts and wrong for this line.
+echo "Installed: $BIN ${VER_NO_V:-dev} -> $BIN_DIR/$BIN"
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *) echo "Note: $BIN_DIR is not on your PATH. Add it:  export PATH=\"$BIN_DIR:\$PATH\"" ;;
 esac
 echo
-echo "Next:  kie config set api-key <your key>   # from https://kie.ai/api-key"
+echo "Next:  kie auth set <your key>   # from https://kie.ai/api-key"
