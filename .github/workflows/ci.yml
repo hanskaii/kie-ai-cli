@@ -33,9 +33,14 @@ jobs:
       - run: go build -o kie.exe ./cmd/kie
       - run: ./kie.exe model list --kind music
       - run: ./kie.exe help
-      # Parses install.ps1 without running it.
+      # Parses install.ps1 without running it. Both [ref] targets must exist
+      # first, and ParseFile wants a full path.
       - run: |
           $ErrorActionPreference = "Stop"
-          [void][System.Management.Automation.Language.Parser]::ParseFile("install.ps1", [ref]$null, [ref]$errors)
+          $tokens = $null
+          $errors = $null
+          $path = (Resolve-Path install.ps1).Path
+          [void][System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors)
           if ($errors) { $errors; exit 1 }
+          "install.ps1 parses clean"
         shell: pwsh
