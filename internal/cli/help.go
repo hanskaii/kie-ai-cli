@@ -91,14 +91,21 @@ Examples:
 	"model": `kie model - the model catalog
 
   kie model list [--kind image|video|music] [--search text] [--vendor name] [--ids]
-  kie model show <modelId>
+  kie model show <modelId> [--seconds 5] [--count 1]
 
 The catalog is generated from the kie.ai docs and embedded in the binary, so
 "model show" reports the exact parameters, enums and defaults a model accepts.
 
+The CREDIT column is the published rate card: a range when the model has
+several tiers, "n/s" when it is billed per second of output, and "?" when
+kie.ai does not publish a price for it. 1 credit is about $0.005. "model show"
+lists every tier with the money worked out - pass --seconds and --count to
+price the run you actually plan to make.
+
 Examples:
   kie model list --kind music
   kie model list --search seedream
+  kie model show bytedance/seedance-2-5 --seconds 8
   kie model show bytedance/seedream-v4-text-to-image`,
 
 	"gen": `kie gen - create generations

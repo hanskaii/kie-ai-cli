@@ -7,6 +7,7 @@ build:
 check:
 	test -z "$$(gofmt -l .)" || { gofmt -l .; exit 1; }
 	go vet ./...
+	go test ./...
 	sh -n install.sh
 
 # Regenerate the embedded model catalog from the kie.ai docs.

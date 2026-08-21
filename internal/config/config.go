@@ -3,7 +3,8 @@
 // Order, most explicit first:
 //
 //	--api-key flag > KIE_API_KEY env > .env (cwd) > .env (next to the binary)
-//	> ~/.config/kie/config.json (written by `kie auth set`)
+//	> ~/.config/kie/config.json, written by `kie auth set`
+//	  (on Windows: the "kie" folder under %APPDATA%)
 //
 // kie.ai authenticates with an API key on every request - there is no session
 // to log into. The config file is what makes a globally installed binary
@@ -16,6 +17,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -26,9 +28,16 @@ type Config struct {
 }
 
 // Path is the config file location; KIE_CONFIG and XDG_CONFIG_HOME override it.
+// On Windows the key lands in %APPDATA%\kie, which is where Windows programs
+// are expected to keep per-user state.
 func Path() (string, error) {
 	if v := os.Getenv("KIE_CONFIG"); v != "" {
 		return v, nil
+	}
+	if runtime.GOOS == "windows" && os.Getenv("XDG_CONFIG_HOME") == "" {
+		if appData := os.Getenv("APPDATA"); appData != "" {
+			return filepath.Join(appData, "kie", "config.json"), nil
+		}
 	}
 	base := os.Getenv("XDG_CONFIG_HOME")
 	if base == "" {

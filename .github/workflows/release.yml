@@ -25,14 +25,20 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist
-          for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
+          for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do
             GOOS="${target%/*}" GOARCH="${target#*/}"
+            BIN=kie; [ "$GOOS" = windows ] && BIN=kie.exe
             CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" \
-              go build -trimpath -ldflags "-s -w -X github.com/hanskaii/kie-ai-cli/internal/cli.Version=$VERSION" -o dist/kie ./cmd/kie
-            tar -czf "dist/kie_${VERSION}_${GOOS}_${GOARCH}.tar.gz" -C dist kie
-            rm dist/kie
+              go build -trimpath -ldflags "-s -w -X github.com/hanskaii/kie-ai-cli/internal/cli.Version=$VERSION" -o "dist/$BIN" ./cmd/kie
+            # Windows ships a zip: it is what Expand-Archive and Explorer open.
+            if [ "$GOOS" = windows ]; then
+              ( cd dist && zip -q "kie_${VERSION}_${GOOS}_${GOARCH}.zip" "$BIN" )
+            else
+              tar -czf "dist/kie_${VERSION}_${GOOS}_${GOARCH}.tar.gz" -C dist "$BIN"
+            fi
+            rm "dist/$BIN"
           done
-          ( cd dist && shasum -a 256 *.tar.gz > checksums.txt )
+          ( cd dist && shasum -a 256 *.tar.gz *.zip > checksums.txt )
 
       - name: Publish
         env:

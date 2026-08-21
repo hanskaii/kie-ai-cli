@@ -11,6 +11,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strings"
 	"sync"
@@ -222,10 +223,13 @@ func collect(client *kie.Client, jr *Journal, o Options) {
 	wg.Wait()
 }
 
-// CreditsPerTask is what this account has been CHARGED, not a published rate
-// card. kie.ai does not expose per-model pricing in a form the CLI can read at
-// runtime, so this exists to catch an order-of-magnitude mistake before it
-// happens - never to be quoted as fact.
+// CreditsPerTask estimates one task. Measured charges come first - they are
+// what this account was actually billed - and the published rate card fills in
+// the rest. A per-second model returns 0: its cost depends on a duration the
+// batch does not know, and a wrong number here is worse than no number.
+//
+// Where the rate card is used the dearest tier is quoted, because overshooting
+// a budget check is recoverable and undershooting it is a surprise bill.
 func CreditsPerTask(model string) int {
 	switch {
 	case strings.Contains(model, "gpt-image-2"):
@@ -234,9 +238,11 @@ func CreditsPerTask(model string) int {
 		return 4
 	case strings.Contains(model, "seedream"):
 		return 5
-	default:
-		return 0 // unknown: report 0 rather than invent a number
 	}
+	if p := catalog.PricingFor(model); p != nil && p.Unit != "second" {
+		return int(math.Ceil(p.Max()))
+	}
+	return 0 // unknown: report 0 rather than invent a number
 }
 
 func logf(w io.Writer, format string, args ...interface{}) {

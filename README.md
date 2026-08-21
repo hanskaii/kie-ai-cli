@@ -22,6 +22,7 @@ Single static binary, Go standard library only, no runtime dependencies.
 - [Quickstart](#quickstart)
 - [Examples](#examples)
 - [Models](#models)
+- [Pricing](#pricing)
 - [Commands](#commands)
 - [Flags](#flags)
 - [Batches](#batches)
@@ -43,8 +44,26 @@ Install somewhere else, or pin a version:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh | sh -s -- --prefix=$HOME/.local
-curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh | sh -s -- --tag v0.1.0
+curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh | sh -s -- --tag v0.2.0
 ```
+
+### Windows — PowerShell
+
+```powershell
+irm https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.ps1 | iex
+```
+
+No admin rights needed: `kie.exe` goes to `%LOCALAPPDATA%\Programs\kie` and that
+folder is added to your user `PATH`. Open a new terminal afterwards so the `PATH`
+change is picked up.
+
+Install somewhere else, or pin a version:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.ps1))) -Prefix C:\tools\kie -Tag v0.2.0
+```
+
+Windows stores the API key in `%APPDATA%\kie\config.json`.
 
 ### From source (Go 1.21+)
 
@@ -52,11 +71,13 @@ curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh
 git clone https://github.com/hanskaii/kie-ai-cli.git && cd kie-ai-cli && make build
 ```
 
+On Windows: `go build -o kie.exe ./cmd/kie`.
+
 ### Manual
 
 Download the archive for your OS and architecture from
-[Releases](https://github.com/hanskaii/kie-ai-cli/releases), extract it, and put
-`kie` on your `$PATH`.
+[Releases](https://github.com/hanskaii/kie-ai-cli/releases) — `.tar.gz` for
+macOS/Linux, `.zip` for Windows — extract it, and put `kie` on your `PATH`.
 
 ## Quickstart
 
@@ -74,7 +95,7 @@ kie gen create "a quiet beach at sunrise" --wait --out ./out
 
 kie.ai has no session to log into — the key is sent on every request. Resolution
 order: `--api-key` → `KIE_API_KEY` → `.env` (cwd, then next to the binary) →
-`~/.config/kie/config.json` (mode 0600).
+`~/.config/kie/config.json` (mode 0600); on Windows, the `kie` folder under `%APPDATA%`.
 
 ## Examples
 
@@ -196,6 +217,45 @@ stays a string.
 Chat/LLM models are intentionally out of scope: they are a chat completion API,
 not a generation task.
 
+## Pricing
+
+`kie model list` carries a `CREDIT` column, so the price is visible before the
+model is chosen:
+
+```
+MODEL                          CREDIT     KIND   NAME
+kling-2.6/text-to-video        55-220     video  Kling 2.6 Text to Video
+kling-3.0/video                14-67/s    video  Kling 3.0
+bytedance/seedance-2-5         17-114/s   video  Bytedance Seedance 2.5
+```
+
+- a range covers the model's tiers — resolution, duration, audio on or off
+- `n/s` is billed **per second of output**; everything else is per generation
+- `?` means kie.ai does not publish a price for that model here
+- 1 credit ≈ **$0.005**
+
+`kie model show` prints the full rate card with the money already worked out,
+and prices the run you are about to make:
+
+```bash
+kie model show bytedance/seedance-2-5 --seconds 8      # cost of one 8s clip, per tier
+kie model show kling-2.6/text-to-video --count 20      # cost of 20 generations
+```
+
+```
+PRICING per second  1 credit = $0.005 (https://kie.ai/pricing, 2026-08-21)
+VARIANT             CREDITS  USD      8s x 1
+1080p               114      $0.5700  912 cr  $4.56
+720p                63       $0.3150  504 cr  $2.52
+480p                28       $0.1400  224 cr  $1.12
+```
+
+Prices are transcribed by hand from [kie.ai/pricing](https://kie.ai/pricing)
+into `internal/catalog/pricing.json`, dated at the top of that file — they move,
+so treat them as an estimate and `kie account credits` as the truth. Video and
+music cost substantially more than image; `kie gen batch --dry-run` quotes a
+batch before it is submitted.
+
 ## Commands
 
 | Command | Purpose |
@@ -265,7 +325,13 @@ curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh
 Pin a release:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh | sh -s -- --tag v0.1.0
+curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh | sh -s -- --tag v0.2.0
+```
+
+On Windows, rerun the PowerShell installer — it overwrites in place:
+
+```powershell
+irm https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.ps1 | iex
 ```
 
 ## Uninstall
@@ -273,6 +339,14 @@ curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh
 ```bash
 sudo rm /usr/local/bin/kie /usr/local/bin/kie.install.json
 rm -rf ~/.config/kie
+```
+
+Windows:
+
+```powershell
+Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\kie", "$env:APPDATA\kie"
+# then drop that folder from PATH:
+[Environment]::SetEnvironmentVariable("Path", (([Environment]::GetEnvironmentVariable("Path","User") -split ';' | Where-Object { $_ -ne "$env:LOCALAPPDATA\Programs\kie" }) -join ';'), "User")
 ```
 
 ## Troubleshooting
@@ -297,7 +371,7 @@ themselves; raise `--delay-ms` if you are driving the CLI from your own loop.
 
 ```bash
 make build      # build ./kie
-make check      # gofmt, go vet, install.sh syntax
+make check      # gofmt, go vet, tests, install.sh syntax
 make catalog    # regenerate the model catalog from docs.kie.ai
 ```
 
@@ -306,14 +380,19 @@ Layout:
 ```
 cmd/kie             entry point
 internal/cli        command surface: parsing, dispatch, rendering
-internal/catalog    generated model catalog + input building
+internal/catalog    generated model catalog + input building + pricing
 internal/kie        API client, task polling, downloads
 internal/jobs       resumable batch runner and its journal
 internal/config     API key resolution and storage
+install.sh          macOS/Linux installer
+install.ps1         Windows installer
 tools/gen_catalog.py  regenerates internal/catalog/catalog.json + MODELS.md
 ```
 
-Adding a model is a regenerate (`make catalog`), not a code change.
+Adding a model is a regenerate (`make catalog`), not a code change. Pricing is
+the one hand-maintained data file: `internal/catalog/pricing.json`, keyed by
+model id, with credits per variant. A test fails if it names a model the
+catalog does not have, so a rename cannot leave a stale price behind.
 
 ## License
 

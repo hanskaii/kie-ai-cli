@@ -6,7 +6,7 @@
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.sh | sh
 #   curl -fsSL ... | sh -s -- --prefix=$HOME/.local
-#   curl -fsSL ... | sh -s -- --tag v0.1.0
+#   curl -fsSL ... | sh -s -- --tag v0.2.0
 #   curl -fsSL ... | sh -s -- --from-source     # build with the local Go toolchain
 
 set -e
@@ -40,6 +40,10 @@ case "$ARCH" in
 esac
 case "$OS" in
   darwin|linux) ;;
+  mingw*|msys*|cygwin*|windows*)
+    echo "This is the POSIX installer. On Windows, run in PowerShell:" >&2
+    echo "  irm https://raw.githubusercontent.com/hanskaii/kie-ai-cli/main/install.ps1 | iex" >&2
+    exit 1 ;;
   *) echo "Unsupported OS: $OS" >&2; exit 1 ;;
 esac
 

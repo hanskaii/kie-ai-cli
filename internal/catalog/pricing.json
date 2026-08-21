@@ -1,0 +1,341 @@
+{
+  "source": "https://kie.ai/pricing",
+  "updated": "2026-08-21",
+  "credit_usd": 0.005,
+  "note": "Credits are authoritative; kie.ai bills in credits. USD is derived as credits x credit_usd.",
+  "models": {
+    "pixverse-v6/text-to-video": {"unit": "second", "variants": [
+      {"label": "1080p, audio", "credits": 18.4},
+      {"label": "1080p", "credits": 14.4},
+      {"label": "720p, audio", "credits": 9.6},
+      {"label": "720p", "credits": 7.2},
+      {"label": "540p, audio", "credits": 7.2},
+      {"label": "540p", "credits": 5.6},
+      {"label": "360p, audio", "credits": 5.6},
+      {"label": "360p", "credits": 4}
+    ]},
+    "pixverse-v6/image-to-video": {"unit": "second", "variants": [
+      {"label": "1080p, audio", "credits": 18.4},
+      {"label": "1080p", "credits": 14.4},
+      {"label": "720p, audio", "credits": 9.6},
+      {"label": "720p", "credits": 7.2},
+      {"label": "540p, audio", "credits": 7.2},
+      {"label": "540p", "credits": 5.6},
+      {"label": "360p, audio", "credits": 5.6},
+      {"label": "360p", "credits": 4}
+    ]},
+    "pixverse-v6/extend": {"unit": "second", "variants": [
+      {"label": "1080p, audio", "credits": 18.4},
+      {"label": "1080p", "credits": 14.4},
+      {"label": "720p, audio", "credits": 9.6},
+      {"label": "720p", "credits": 7.2},
+      {"label": "540p, audio", "credits": 7.2},
+      {"label": "540p", "credits": 5.6},
+      {"label": "360p, audio", "credits": 5.6},
+      {"label": "360p", "credits": 4}
+    ]},
+    "pixverse-v6/reference-to-video": {"unit": "second", "variants": [
+      {"label": "1080p, audio", "credits": 20.7},
+      {"label": "1080p", "credits": 16.2},
+      {"label": "720p, audio", "credits": 10.8},
+      {"label": "720p", "credits": 8.1},
+      {"label": "540p, audio", "credits": 8.1},
+      {"label": "540p", "credits": 6.3},
+      {"label": "360p, audio", "credits": 6.3},
+      {"label": "360p", "credits": 4.5}
+    ]},
+    "bytedance/seedance-2-5": {"unit": "second", "note": "With a video input, billed on input + output duration.", "variants": [
+      {"label": "1080p", "credits": 114},
+      {"label": "1080p, video input", "credits": 68.5},
+      {"label": "720p", "credits": 63},
+      {"label": "720p, video input", "credits": 38},
+      {"label": "480p", "credits": 28},
+      {"label": "480p, video input", "credits": 17}
+    ]},
+    "bytedance/seedance-2": {"unit": "second", "note": "With a video input, billed on input + output duration.", "variants": [
+      {"label": "4K", "credits": 208},
+      {"label": "4K, video input", "credits": 128},
+      {"label": "1080p", "credits": 102},
+      {"label": "1080p, video input", "credits": 62},
+      {"label": "720p", "credits": 41},
+      {"label": "720p, video input", "credits": 25},
+      {"label": "480p", "credits": 19},
+      {"label": "480p, video input", "credits": 11.5}
+    ]},
+    "bytedance/seedance-2-fast": {"unit": "second", "note": "With a video input, billed on input + output duration.", "variants": [
+      {"label": "720p", "credits": 24.8},
+      {"label": "720p, video input", "credits": 15},
+      {"label": "480p", "credits": 11.7},
+      {"label": "480p, video input", "credits": 6.8}
+    ]},
+    "bytedance/seedance-2-mini": {"unit": "second", "note": "With a video input, billed on input + output duration.", "variants": [
+      {"label": "720p", "credits": 8.2},
+      {"label": "720p, video input", "credits": 5},
+      {"label": "480p", "credits": 3.8},
+      {"label": "480p, video input", "credits": 2.4}
+    ]},
+    "bytedance/seedance-1.5-pro": {"unit": "second", "variants": [
+      {"label": "1080p, audio", "credits": 15},
+      {"label": "1080p", "credits": 7.5},
+      {"label": "720p, audio", "credits": 7},
+      {"label": "720p", "credits": 3.5},
+      {"label": "480p, audio", "credits": 3.5},
+      {"label": "480p", "credits": 1.75}
+    ]},
+    "minimax-h3/text-to-video": {"unit": "second", "note": "Billed on output + input video duration. First 5 input images free, then 8 credits each; input audio free.", "variants": [
+      {"label": "2K", "credits": 26},
+      {"label": "768p", "credits": 16}
+    ]},
+    "minimax-h3/image-to-video": {"unit": "second", "note": "Billed on output + input video duration. First 5 input images free, then 8 credits each; input audio free.", "variants": [
+      {"label": "2K", "credits": 26},
+      {"label": "768p", "credits": 16}
+    ]},
+    "minimax-h3/reference-to-video": {"unit": "second", "note": "Billed on output + input video duration. First 5 input images free, then 8 credits each; input audio free.", "variants": [
+      {"label": "2K", "credits": 26},
+      {"label": "768p", "credits": 16}
+    ]},
+    "happyhorse-1-1/text-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 29},
+      {"label": "720p", "credits": 22.5}
+    ]},
+    "happyhorse-1-1/image-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 29},
+      {"label": "720p", "credits": 22.5}
+    ]},
+    "happyhorse-1-1/reference-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 29},
+      {"label": "720p", "credits": 22.5}
+    ]},
+    "happyhorse/text-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 48},
+      {"label": "720p", "credits": 28}
+    ]},
+    "happyhorse/image-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 48},
+      {"label": "720p", "credits": 28}
+    ]},
+    "happyhorse/reference-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 48},
+      {"label": "720p", "credits": 28}
+    ]},
+    "happyhorse/video-edit": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 48},
+      {"label": "720p", "credits": 28}
+    ]},
+    "kling-3.0/video": {"unit": "second", "variants": [
+      {"label": "4K, audio", "credits": 67},
+      {"label": "4K", "credits": 67},
+      {"label": "1080P, audio", "credits": 27},
+      {"label": "1080P", "credits": 18},
+      {"label": "720P, audio", "credits": 20},
+      {"label": "720P", "credits": 14}
+    ]},
+    "kling-3.0/motion-control": {"unit": "second", "variants": [
+      {"label": "1080P", "credits": 27},
+      {"label": "720P", "credits": 20}
+    ]},
+    "kling/v3-turbo-text-to-video": {"unit": "second", "variants": [
+      {"label": "1080P", "credits": 22.5},
+      {"label": "720P", "credits": 18}
+    ]},
+    "kling/v3-turbo-image-to-video": {"unit": "second", "variants": [
+      {"label": "1080P", "credits": 22.5},
+      {"label": "720P", "credits": 18}
+    ]},
+    "kling-2.6/text-to-video": {"unit": "video", "variants": [
+      {"label": "10s, audio", "credits": 220},
+      {"label": "10s", "credits": 110},
+      {"label": "5s, audio", "credits": 110},
+      {"label": "5s", "credits": 55}
+    ]},
+    "kling-2.6/image-to-video": {"unit": "video", "variants": [
+      {"label": "10s, audio", "credits": 220},
+      {"label": "10s", "credits": 110},
+      {"label": "5s, audio", "credits": 110},
+      {"label": "5s", "credits": 55}
+    ]},
+    "kling-2.6/motion-control": {"unit": "second", "variants": [
+      {"label": "1080P", "credits": 18},
+      {"label": "720P", "credits": 11}
+    ]},
+    "kling/v2-5-turbo-text-to-video-pro": {"unit": "video", "variants": [
+      {"label": "Turbo Pro, 10s", "credits": 84},
+      {"label": "Turbo Pro, 5s", "credits": 42}
+    ]},
+    "kling/v2-1-master-text-to-video": {"unit": "video", "variants": [
+      {"label": "Master, 10s", "credits": 320},
+      {"label": "Master, 5s", "credits": 160}
+    ]},
+    "kling/v2-1-master-image-to-video": {"unit": "video", "variants": [
+      {"label": "Master, 10s", "credits": 320},
+      {"label": "Master, 5s", "credits": 160}
+    ]},
+    "kling/v2-1-pro": {"unit": "video", "variants": [
+      {"label": "Pro, 10s", "credits": 100},
+      {"label": "Pro, 5s", "credits": 50}
+    ]},
+    "kling/v2-1-standard": {"unit": "video", "variants": [
+      {"label": "Standard, 10s", "credits": 50},
+      {"label": "Standard, 5s", "credits": 25}
+    ]},
+    "kling/ai-avatar-pro": {"unit": "second", "variants": [
+      {"label": "Pro, 1080p, up to 15s", "credits": 16}
+    ]},
+    "kling/ai-avatar-standard": {"unit": "second", "variants": [
+      {"label": "Standard, 720p, up to 15s", "credits": 8}
+    ]},
+    "wan/2-7-text-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 24},
+      {"label": "720p", "credits": 16}
+    ]},
+    "wan/2-7-image-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 24},
+      {"label": "720p", "credits": 16}
+    ]},
+    "wan/2-7-r2v": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 24},
+      {"label": "720p", "credits": 16}
+    ]},
+    "wan/2-7-videoedit": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 24},
+      {"label": "720p", "credits": 16}
+    ]},
+    "wan/2-6-text-to-video": {"unit": "video", "variants": [
+      {"label": "1080p, 15s", "credits": 315},
+      {"label": "1080p, 10s", "credits": 209.5},
+      {"label": "1080p, 5s", "credits": 104.5},
+      {"label": "720p, 15s", "credits": 210},
+      {"label": "720p, 10s", "credits": 140},
+      {"label": "720p, 5s", "credits": 70}
+    ]},
+    "wan/2-6-image-to-video": {"unit": "video", "variants": [
+      {"label": "1080p, 15s", "credits": 315},
+      {"label": "1080p, 10s", "credits": 209.5},
+      {"label": "1080p, 5s", "credits": 104.5},
+      {"label": "720p, 15s", "credits": 210},
+      {"label": "720p, 10s", "credits": 140},
+      {"label": "720p, 5s", "credits": 70}
+    ]},
+    "wan/2-6-video-to-video": {"unit": "video", "variants": [
+      {"label": "1080p, 15s", "credits": 315},
+      {"label": "1080p, 10s", "credits": 209.5},
+      {"label": "1080p, 5s", "credits": 104.5},
+      {"label": "720p, 15s", "credits": 210},
+      {"label": "720p, 10s", "credits": 140},
+      {"label": "720p, 5s", "credits": 70}
+    ]},
+    "wan/2-5-text-to-video": {"unit": "video", "variants": [
+      {"label": "1080p, 10s", "credits": 200},
+      {"label": "1080p, 5s", "credits": 100},
+      {"label": "720p, 10s", "credits": 120},
+      {"label": "720p, 5s", "credits": 60}
+    ]},
+    "wan/2-5-image-to-video": {"unit": "video", "variants": [
+      {"label": "1080p, 10s", "credits": 200},
+      {"label": "1080p, 5s", "credits": 100},
+      {"label": "720p, 10s", "credits": 120},
+      {"label": "720p, 5s", "credits": 60}
+    ]},
+    "wan/2-2-a14b-text-to-video-turbo": {"unit": "video", "variants": [
+      {"label": "720p, 5s", "credits": 80},
+      {"label": "580p, 5s", "credits": 60},
+      {"label": "480p, 5s", "credits": 40}
+    ]},
+    "wan/2-2-a14b-image-to-video-turbo": {"unit": "video", "variants": [
+      {"label": "720p, 5s", "credits": 80},
+      {"label": "580p, 5s", "credits": 60},
+      {"label": "480p, 5s", "credits": 40}
+    ]},
+    "wan/2-2-a14b-speech-to-video-turbo": {"unit": "second", "variants": [
+      {"label": "720p", "credits": 24},
+      {"label": "580p", "credits": 18},
+      {"label": "480p", "credits": 12}
+    ]},
+    "wan/2-2-animate-move": {"unit": "second", "variants": [
+      {"label": "720p", "credits": 12.5},
+      {"label": "580p", "credits": 9.5},
+      {"label": "480p", "credits": 6}
+    ]},
+    "wan/2-2-animate-replace": {"unit": "second", "variants": [
+      {"label": "720p", "credits": 12.5},
+      {"label": "580p", "credits": 9.5},
+      {"label": "480p", "credits": 6}
+    ]},
+    "gemini-omni-video": {"unit": "video", "variants": [
+      {"label": "4K, video input", "credits": 252},
+      {"label": "4K, 10s", "credits": 210},
+      {"label": "4K, 8s", "credits": 189},
+      {"label": "4K, 6s", "credits": 168},
+      {"label": "4K, 4s", "credits": 147},
+      {"label": "1080p / 720p, video input", "credits": 168},
+      {"label": "1080p / 720p, 10s", "credits": 126},
+      {"label": "1080p / 720p, 8s", "credits": 105},
+      {"label": "1080p / 720p, 6s", "credits": 84},
+      {"label": "1080p / 720p, 4s", "credits": 63}
+    ]},
+    "grok-imagine/text-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 8},
+      {"label": "720p", "credits": 4.5},
+      {"label": "480p", "credits": 2.4}
+    ]},
+    "grok-imagine/image-to-video": {"unit": "second", "variants": [
+      {"label": "1080p", "credits": 8},
+      {"label": "720p", "credits": 4.5},
+      {"label": "480p", "credits": 2.4}
+    ]},
+    "grok-imagine-video-1-5-preview": {"unit": "second", "variants": [
+      {"label": "720p", "credits": 4.5},
+      {"label": "480p", "credits": 2.4}
+    ]},
+    "grok-imagine/extend": {"unit": "video", "variants": [
+      {"label": "720p, 10s", "credits": 45},
+      {"label": "720p, 6s", "credits": 27},
+      {"label": "480p, 10s", "credits": 24},
+      {"label": "480p, 6s", "credits": 14.4}
+    ]},
+    "grok-imagine/upscale": {"unit": "upscale", "variants": [
+      {"label": "480P to 1080P", "credits": 30},
+      {"label": "720P to 1080P", "credits": 20},
+      {"label": "360p to 720p", "credits": 10}
+    ]},
+    "hailuo/2-3-image-to-video-pro": {"unit": "video", "variants": [
+      {"label": "Pro, 10s, 768p", "credits": 90},
+      {"label": "Pro, 6s, 1080p", "credits": 80},
+      {"label": "Pro, 6s, 768p", "credits": 45}
+    ]},
+    "hailuo/2-3-image-to-video-standard": {"unit": "video", "variants": [
+      {"label": "Standard, 10s, 768p", "credits": 50},
+      {"label": "Standard, 6s, 1080p", "credits": 50},
+      {"label": "Standard, 6s, 768p", "credits": 30}
+    ]},
+    "hailuo/02-text-to-video-pro": {"unit": "video", "variants": [
+      {"label": "Pro, 6s, 1080p", "credits": 57}
+    ]},
+    "hailuo/02-image-to-video-pro": {"unit": "video", "variants": [
+      {"label": "Pro, 6s, 1080p", "credits": 57}
+    ]},
+    "hailuo/02-text-to-video-standard": {"unit": "video", "variants": [
+      {"label": "Standard, 10s, 768p", "credits": 50},
+      {"label": "Standard, 6s, 768p", "credits": 30}
+    ]},
+    "hailuo/02-image-to-video-standard": {"unit": "video", "variants": [
+      {"label": "Standard, 10s, 768p", "credits": 50},
+      {"label": "Standard, 10s, 512p", "credits": 20},
+      {"label": "Standard, 6s, 512p", "credits": 12}
+    ]},
+    "omnihuman-1-5": {"unit": "second", "variants": [
+      {"label": "lip sync", "credits": 27}
+    ]},
+    "volcengine/video-to-video-lip-sync": {"unit": "second", "variants": [
+      {"label": "lip sync", "credits": 8}
+    ]},
+    "infinitalk/from-audio": {"unit": "second", "variants": [
+      {"label": "720p, up to 15s", "credits": 12},
+      {"label": "480p, up to 15s", "credits": 3}
+    ]},
+    "topaz/video-upscale": {"unit": "second", "variants": [
+      {"label": "4x", "credits": 14},
+      {"label": "1x / 2x", "credits": 8}
+    ]}
+  }
+}

@@ -15,7 +15,27 @@ jobs:
           go-version: "1.21"
       - run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - run: go vet ./...
+      - run: go test ./...
       - run: go build -o kie ./cmd/kie
       - run: ./kie model list --kind music
       - run: ./kie help
       - run: sh -n install.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -o kie.exe ./cmd/kie
+      - run: ./kie.exe model list --kind music
+      - run: ./kie.exe help
+      # Parses install.ps1 without running it.
+      - run: |
+          $ErrorActionPreference = "Stop"
+          [void][System.Management.Automation.Language.Parser]::ParseFile("install.ps1", [ref]$null, [ref]$errors)
+          if ($errors) { $errors; exit 1 }
+        shell: pwsh

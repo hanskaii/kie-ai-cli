@@ -193,8 +193,29 @@ def parse_operation(entry, spec, path, post):
     }
 
 
-def write_markdown(path, models):
+def load_pricing(path):
+    """Prices are hand-maintained, not scraped; a missing file is not an error."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {"models": {}}
+
+
+def credit_cell(pricing, model_id):
+    entry = pricing.get("models", {}).get(model_id)
+    if not entry:
+        return "?"
+    credits = [v["credits"] for v in entry["variants"]]
+    suffix = "/s" if entry.get("unit") == "second" else ""
+    fmt = lambda c: f"{c:g}"
+    lo, hi = min(credits), max(credits)
+    return (fmt(lo) if lo == hi else f"{fmt(lo)}-{fmt(hi)}") + suffix
+
+
+def write_markdown(path, models, pricing):
     """A browsable model table; `kie model list` is the live version."""
+    rate = pricing.get("credit_usd", 0)
     lines = [
         "# Models",
         "",
@@ -202,14 +223,21 @@ def write_markdown(path, models):
         "",
         "Parameters, enums and defaults for any single model: `kie model show <id>`.",
         "",
+        f"Credits are the kie.ai billing unit (1 credit = ${rate:.3f}). `/s` means the",
+        f"model is billed per second of output; `?` means no published price. Source:",
+        f"{pricing.get('source', 'https://kie.ai/pricing')}, checked {pricing.get('updated', 'n/a')}.",
+        "",
     ]
     for kind in ("image", "video", "music"):
         group = [m for m in models if m["kind"] == kind]
         if not group:
             continue
-        lines += [f"## {kind.title()} ({len(group)})", "", "| model id | name | vendor |", "|---|---|---|"]
+        lines += [f"## {kind.title()} ({len(group)})", "", "| model id | credits | name | vendor |", "|---|---|---|---|"]
         for m in group:
-            lines.append(f"| `{m['id']}` | [{m['label']}]({m['doc']}) | {m['vendor']} |")
+            lines.append(
+                f"| `{m['id']}` | {credit_cell(pricing, m['id'])} "
+                f"| [{m['label']}]({m['doc']}) | {m['vendor']} |"
+            )
         lines.append("")
     with open(path, "w") as f:
         f.write("\n".join(lines))
@@ -219,6 +247,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="catalog.json")
     ap.add_argument("--markdown", default="", help="also write a MODELS.md table")
+    ap.add_argument("--pricing", default="internal/catalog/pricing.json")
     ap.add_argument("--workers", type=int, default=12)
     args = ap.parse_args()
 
@@ -243,7 +272,7 @@ def main():
         f.write("\n")
 
     if args.markdown:
-        write_markdown(args.markdown, models)
+        write_markdown(args.markdown, models, load_pricing(args.pricing))
 
     by_kind = {}
     for m in models:

@@ -22,7 +22,7 @@ const (
 var colorEnabled bool
 
 func setColor(disabled bool) {
-	colorEnabled = !disabled && os.Getenv("NO_COLOR") == "" && isTTY(os.Stdout)
+	colorEnabled = !disabled && os.Getenv("NO_COLOR") == "" && isTTY(os.Stdout) && enableANSI()
 }
 
 func paint(s style, text string) string {
